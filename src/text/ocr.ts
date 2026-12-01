@@ -1,4 +1,5 @@
 import { recoverFadedInk } from './contrast';
+import { reconstructLayout } from './ocr-layout';
 import { decodeImage } from '../storage/image';
 import type { Worker } from 'tesseract.js';
 /** Self-hosted engine and language data; image pixels never leave the browser. */
@@ -29,8 +30,9 @@ export async function recognizeImage(image:Blob,signal?:AbortSignal,onProgress?:
       logger:m=>{if(!closed)onProgress?.(m.status==='recognizing text'?`Reading text · ${Math.round(m.progress*100)}%`:'Loading browser OCR…');},
       errorHandler:e=>stop(new Error(typeof e==='string'?e:'Browser OCR failed. Paste text or try another image.'))});
     if(closed){await worker.terminate();throw new DOMException('Reading cancelled.','AbortError');}
-    const {data}=await worker.recognize(prepared);
-    const text=data.text.trim();
+    const {data}=await worker.recognize(prepared,{},{text:true,blocks:true});
+    // Prefer word positions (keeps indentation, gaps and paragraph spacing); fall back to plain text.
+    const text=(data.blocks?.length?reconstructLayout(data.blocks):'').replace(/^\n+|\s+$/g,'')||data.text.trim();
     if(!text)throw new Error('No readable text found. Try a clearer image or paste text.');
     if(text.length>12000)throw new Error('Too much text for one shot. Crop to the passage you need.');
     return {text,engine:'Tesseract (browser)',lines:text.split('\n').map(text=>({text,confidence:data.confidence/100}))};

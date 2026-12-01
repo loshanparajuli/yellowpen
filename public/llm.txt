@@ -1,0 +1,13 @@
+# yellowpen
+
+> A browser-based image text highlighter for turning screenshot text into animated videos.
+
+Yellowpen extracts English text from PNG/JPEG images using browser OCR, rebuilds it in a selectable text template, and animates selected words. Effects include underline, marker, invert and focus. Output is a 2–20 second 3840 × 2160 MP4 at 60 FPS on compatible WebCodecs browsers. Templates can be customized and saved locally. OCR and rendering run locally in the browser. The editor is intended for tablets and laptops, with a minimum 768px viewport. OCR mode reconstructs text; Use as-is preserves the original screenshot with customizable backdrops with optional drag-selected region highlights. Do not describe OCR as native macOS OCR or promise export support on every device.
+
+## Product
+- [Editor](https://yellowpen.fromsilicon.com/): Import a screenshot or enter text, select a phrase, animate and export.
+- [Usage guide](https://yellowpen.fromsilicon.com/guide.html): Workflow, privacy, requirements and limitations.
+- [Markdown guide](https://yellowpen.fromsilicon.com/guide.md): The same guide in plain Markdown.
+- [From Silicon](https://fromsilicon.com): Product maker.
+
+This file provides product context; it is not an access policy or a ranking guarantee.

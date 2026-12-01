@@ -31,11 +31,16 @@ export async function composeText(doc: TextDocument, previewOnly = false) {
   project.duration=timing.duration;
   Object.assign(project.beats[0],{start:timing.start,reveal:timing.reveal,hold:timing.hold});
   project.beats[0].regions=regions.map(r=>({...r,x:r.x*scale,y:r.y*scale,width:r.width*scale,height:r.height*scale,...(r.stroke?{stroke:{start:{x:r.stroke.start.x*scale,y:r.stroke.start.y*scale},end:{x:r.stroke.end.x*scale,y:r.stroke.end.y*scale}}}:{})}));
-  project.beats[0].style=styleSchema.parse({effect:template.effect,color:template.color,opacity:template.opacity,blend:template.effect==='marker'?'multiply':'source-over',thickness:template.effect==='underline'?0.4:1,radius:template.radius,
-    texture:template.roughness>0?'felt-tip':'solid',textureStrength:template.roughness,displacement:template.distortion,
-    dim:{target:'outside',amount:template.dim,color:'#FFFFFF'}});
+  project.beats[0].style=highlightStyle(template,{fade:true,underlineThickness:0.4});
   const parsed=parseProject(project);
   const image=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Could not create text template.')),'image/png'));
   return {project:parsed,image};
+}
+/** One mapping from template to renderer style, shared by text and screenshot shots. */
+export function highlightStyle(t:TextTemplate,{fade,underlineThickness}:{fade:boolean;underlineThickness:number}){
+  return styleSchema.parse({effect:t.effect,color:t.color,opacity:t.opacity,blend:t.effect==='marker'?'multiply':'source-over',
+    thickness:t.effect==='underline'?underlineThickness:1,radius:t.radius,
+    texture:t.roughness>0?'felt-tip':'solid',textureStrength:t.roughness,displacement:t.distortion,
+    dim:fade?{target:'outside',amount:t.dim,color:'#FFFFFF'}:{target:'none',amount:0}});
 }
 export { recognizeImage } from './ocr';

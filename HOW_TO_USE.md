@@ -1,204 +1,133 @@
 # How to use YellowPen
 
-YellowPen turns text from a screenshot into a short animated video. It opens directly
-into a white editor. There is no sign-in, landing page, timeline or automatic zoom. The page fits the screen; long documents and expanded settings scroll inside their own panels.
+YellowPen turns a screenshot or a piece of text into a short highlight video.
+It opens straight into a white editor: settings on the left, your document on the
+right. There is no sign-in, timeline or camera zoom.
 
-## 1. Open the editor
+## Run it locally
 
-If someone has hosted YellowPen, open their HTTPS URL in a desktop browser.
-For development on your own computer, install Node.js 22.12 or newer, open a terminal
-in this project folder, and run:
+Install Node.js 22.12 or newer, then in this folder:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. The port may change if another app is already using
-it. Previously used addresses include `http://127.0.0.1:5174/` for development and
-`http://127.0.0.1:4173/` for a production preview; they only work while those servers run.
+Open the URL Vite prints. For a hosted copy, open its HTTPS URL on a laptop or
+tablet (768 px wide or more).
 
-Start with the example document, or add your own image. A previously generated
-project may be restored automatically from this browser's local storage.
+## 1. Add a source
 
-## 2. Add your source
+- **Drop a screenshot** anywhere on the page, click the drop area, or press ⌘V / Ctrl+V.
+- **Paste image** reads a copied image from the clipboard (your browser may ask for permission).
+- **Edit text** lets you type or paste words directly and skips OCR.
+- **Open saved project** reopens a `.yellowpen` file. You can also drop one onto the page.
 
-You can:
+Screenshots must be PNG or JPEG, under 12 MB and 25 megapixels.
 
-- Drag a PNG or JPEG screenshot onto the page.
-- Click **Drop your screenshot** to choose a file.
-- Paste an image from your clipboard with Command-V on Mac or Ctrl-V on Windows.
-- Click **Paste or edit text** and enter text directly, skipping OCR.
+Every screenshot import asks how to use it:
 
-Screenshot limits are 12 MB, 25 megapixels and 15,000 pixels on either axis.
-Crop to the passage you need for best results. PDFs and other image formats are
-not accepted as screenshot inputs; take a screenshot or convert them first.
-
-OCR runs inside your browser. Its engine and English language model load from the
-same website the first time they are needed, so the first read can take longer.
-Your image is not sent to a cloud OCR service. Choose **Cancel reading** to stop.
-
-## 3. Check the extracted text
-
-The editor shows the extracted words in an editable field. Correct spelling,
-punctuation, reading order and line breaks. OCR can confuse `AI` with `Al`, and
-cannot recover words cut off by the screenshot. English recognition is bundled;
-a template named Nepali Comment does not enable Nepali OCR.
-
-White-page preprocessing helps recover faded grey text. Complex layouts, photos,
-columns and low-resolution images can still produce mistakes. If recognition fails,
-paste the text manually.
-
-Choose **Use this text** when ready. This creates a clean text document: the app
-rebuilds the text rather than preserving the screenshot's original layout, fonts,
-images or decorations. The white document area is where you choose your words;
-the rendered preview shows the actual video layout.
-
-## 4. Select the words
-
-Drag across a word, phrase or several lines in the document. The selected passage
-appears beneath it. Choose **Select all** if the whole excerpt should be emphasized.
-Selections use exact character positions, so repeated phrases can be distinguished.
-Up to 32 rendered lines can belong to one selection. Short passages work best.
-
-## 5. Choose an effect
-
-| Effect | Result |
+| Choice | What happens |
 | --- | --- |
-| Underline | A colored line draws under the selected words; surrounding text fades. |
-| Highlighter | A marker stroke reveals across the words, with adjustable ink texture. |
-| Black block | The selected area inverts; black text on white becomes white text on black. |
-| Focus | Surrounding text fades without a marker or underline. |
+| **Use as-is** | Keeps the original screenshot on a backdrop. You draw boxes over what matters. No OCR. |
+| **Extract text** | Reads the words with in-browser OCR, lets you fix them, then you select words in clean text. |
 
-Hover over an effect button to see a small animated example above the pointer.
-Keyboard focus also opens this preview; Escape dismisses it. The example uses your
-current document and selection. If you have not selected anything, it uses an
-opening portion of the document. Before importing an image, it uses the sample text.
-On touch devices, choose an effect and use the full preview instead of hovering.
+## 2a. Text: check, then select
 
-The popup and exported video share the same renderer. The popup is smaller, so
-judge final readability using the full preview and exported video.
+OCR keeps the screenshot's shape: indented lines stay indented, wide gaps (tab
+stops, table columns) stay wide, and blank lines between paragraphs are kept. The
+spacing is stored as plain spaces and line breaks, so it is saved in the project
+exactly as you see it. Tabs you type or paste become four spaces. Spacing is
+approximate, because the text is redrawn in Arial or Georgia rather than the
+screenshot's own font.
 
-## 6. Use or customize a template
+After OCR the words appear in an editable field. Fix mistakes (OCR often confuses
+`AI` and `Al`), reading order and line breaks, then click **Use this text**
+(⌘↵). OCR is English only and runs in your browser; the first read downloads the
+model from the same site. **Cancel** stops a read in progress. Changing settings
+while OCR runs does not interrupt it.
 
-Choose a template:
+Drag across a phrase in the document, or click **Select all** (⌘A). The selected
+words appear under the document. Click **Animate** (⌘↵).
 
-- **Classic:** a clean red underline with faded surrounding text.
-- **Juniorist:** tighter side padding and line spacing.
-- **Nepali Comment:** yellow marker ink with some texture.
-- **Custom:** your own settings, available under **Custom · tweak & save**.
+## 2b. Screenshot: draw boxes
 
-Custom controls:
+Drag a box on the preview over a word, line or area. Add more boxes; they draw in
+the order you made them (up to 32). **Undo box** (⌘Z) removes the last one,
+**Clear boxes** removes all. With no boxes, export gives a still composition.
 
-| Control | What it changes |
+**Use text instead** switches to the text workflow. **Extract this screenshot's
+text instead** runs OCR on the current screenshot.
+
+## 3. Style it
+
+The same controls work in both modes:
+
+| Control | Effect |
 | --- | --- |
-| Typeface | Sans-serif or serif text. |
-| Side padding | Space on the left and right of the document. |
-| Text width % | How much of the available width the text occupies before wrapping. |
-| Text size | Size of the rebuilt text. |
-| Line spacing | Vertical space between lines. |
-| Ink color | Underline or marker color; black-block inversion is independent of it. |
-| Roughness | Gaps and texture in the ink. |
-| Distortion | Irregularity along the stroke edges. |
-| Roundness | Rounding at the stroke ends. |
-| Ink opacity | Strength of the visible stroke. |
-| Fade surroundings | How pale the unselected text becomes. |
+| **Style** (text only) | Built-in presets — Classic, Juniorist, Nepali Comment — and your saved templates. Shows *Custom* once you change something. Choosing a style keeps your timing. |
+| **Underline / Highlighter / Black block / Focus** | The highlight effect. Hover (or Tab to) a button to see a small demo using your words. Focus only exists for text. |
+| **Ink color** | Underline, marker or block color. Black block defaults to black (the text inside turns white); pick any color for a colored block. Hidden for Focus. A color you picked is kept when you switch effects. |
+| **Timing** | Video length (2–20 s) and draw time. The highlight stays on screen after it draws. Draw time is capped to fit the video. |
+| **Ink** | Opacity, texture, wobble and roundness of the stroke. *Fade other text* (text only) controls how pale unselected words become. |
+| **Text & layout** (text only) | Typeface, size, line spacing, text width and margins. Measured on a 1920 px layout, scaled to 4K. |
+| **Branding & templates** (text only) | Source credit (bottom left), website name or uploaded logo (top left), and **Save as template**. Templates are stored in this browser (up to 30) and include layout, ink, source and logo, but not timing or words. |
+| **Backdrop** (screenshot only) | Paper, Sand, Slate, Midnight, Lavender, a blurred copy of the screenshot, or a solid color, plus space around, corner radius, shadow and blur. |
 
-Some ink controls have no visible effect in Focus mode, which draws no stroke.
-Changing settings requires **Animate selection** again to rebuild the full preview.
-There is no zoom control: the camera stays fixed throughout the video.
+Once the preview is open, every change updates it automatically. Ink color, Ink
+sliders, Timing, Backdrop and source/website labels redraw instantly as you drag.
+Effect, layout and logo changes rebuild the text image; Export, Save and Replay
+are disabled for that moment, then come back.
 
-### Source and logo
+## 4. Preview and export
 
-Optionally enter a **Source credit**, shown at the bottom left of the video.
-Enter a website or media name to show it at the top left, or upload a logo there.
-A logo takes precedence over the media-name text. These elements remain fixed.
+The preview shows the finished frame. **Replay** (Space) plays the motion.
+**← Select other words** (Esc) goes back to selection in text mode.
 
-Drop an image onto the logo upload area specifically, or click it to choose one.
-Logo uploads accept PNG, JPEG or WebP under 2 MB. They are normalized to a small
-embedded PNG. **Remove logo** returns to the text label, if provided. There is no
-automatic website-logo lookup in this release.
+**Export** (top right) renders the video in a background worker:
 
-### Save a reusable style
+- 3840 × 2160, 16:9, 60 FPS, H.264 MP4, no audio.
+- Length is whatever you set under Timing.
+- A small rocket on the button grows as the export advances and lifts off when the file is ready.
+- Progress shows only on the Export button (Preparing… → Exporting N% → Downloaded ✓); **Cancel** stops it. Keep the tab open. Errors appear under the preview.
+- The file is named `yellowpen-<date-time>.mp4`.
 
-Enter a **Template name**, then click **Save as template**. The template stores
-layout, effects, source credit and logo; it does not store the document's words.
-It appears in the template menu in this browser. Reusing a name replaces that
-saved template. Up to 30 custom templates are supported.
+If the device can't encode 4K/60 the app says so; it never quietly lowers quality.
+Use a current desktop Chromium-based browser on HTTPS or localhost.
 
-## 7. Preview and download
+## 5. Save your work
 
-Click **Animate selection**. The preview draws the effect on a static frame.
-Use **Replay** to watch it again, or **Select other words** to return to selection.
-The preview canvas has a 3840×2160 backing resolution even when displayed smaller.
+**Save project** (⌘S) downloads a `.yellowpen` file with the source, words,
+selection or boxes, and settings. Your latest preview also autosaves in this
+browser and is restored on your next visit. Autosave and templates are tied to the
+browser and site address, so keep a project file for anything important.
 
-Click **Export · 4K · 60 FPS** in the top-right header. The button stays visible and enables after a preview is generated. Every video from this editor uses:
+## Keyboard shortcuts
 
-- 3840×2160 pixels, 16:9.
-- 60 frames per second.
-- Six seconds, 360 frames.
-- H.264 video in an MP4 file; no audio track.
-
-There are no dimension or frame-rate controls. The browser first tests an actual
-encode and decode, then renders the video in a worker. **Cancel export** stops it.
-Do not close the tab while exporting. Downloads normally go to your browser's
-Downloads folder; the file is named `yellowpen-spotlight.mp4`.
-
-If 4K/60 encoding is unavailable, the app reports an error. It does not quietly
-produce a lower-resolution video. Use compatible desktop hardware and a browser
-with WebCodecs support; the tested desktop Chromium/Mac configuration worked.
-
-## 8. Save your work
-
-After generating a preview, **Save editable project** downloads a `.yellowpen`
-file containing the generated text image, editable text, selection and settings.
-Use **Open saved project** to reopen it, then animate again. Reopened text projects
-use the current fixed 4K/60 output and disabled camera.
-
-The latest generated shot also autosaves locally. Local autosave and templates
-belong to the browser and website origin: changing the port, switching browsers,
-using private mode or clearing website data may make them unavailable. Keep a
-project-file backup for work you need to retain. Draft text edits are not a
-substitute for generating and saving a project.
+| Keys | Action |
+| --- | --- |
+| ⌘A / Ctrl+A | Select all text (text selection view) |
+| ⌘↵ / Ctrl+Enter | Animate, or Use this text while editing |
+| Space | Replay the preview |
+| Esc | Back to selection; closes hover demos and cancels a box drag |
+| ⌘Z / Ctrl+Z | Undo the last box (screenshot mode) |
+| ⌘S / Ctrl+S | Save project |
+| ⌘V / Ctrl+V | Paste a screenshot |
 
 ## Troubleshooting
 
 | Problem | What to do |
 | --- | --- |
-| No readable text | Use a tighter, clearer crop or paste the words manually. |
-| Wrong words or order | Correct the OCR text before using it; separate columns if needed. |
-| Animate button disabled | Select visible words or choose Select all. |
-| Excerpt too long | Shorten the text. Large documents shrink to fit a static shot and may exceed the 4K source-memory limit. |
-| Custom changes not visible | Click Animate selection again. |
-| Export unsupported | Use HTTPS or localhost and compatible desktop browser/hardware. There is no quality fallback. |
-| Saved style seems missing | Return to the same browser and website address; custom templates are local. |
-| OCR assets fail to load on a hosted site | Ensure the entire `dist/ocr` directory was deployed with the build. |
+| No readable text | Use a tighter, clearer crop, or use Edit text and paste the words. |
+| Wrong words or order | Correct the OCR text before using it. |
+| Animate is disabled | Select visible words, or press Select all. |
+| "Excerpt too long" | Shorten the text; long passages exceed the 4K raster limit. |
+| Export unsupported | Use HTTPS or localhost in a desktop browser with WebCodecs. |
+| Saved style missing | Templates are local to the browser and site address. |
+| OCR fails on a hosted site | Deploy the whole `dist/ocr` folder with the build. |
 
 ## Publishing your own copy
 
-Run `npm run check`, then deploy the complete `dist/` folder to a static HTTPS host.
-The build command is `npm run build`; the publish directory is `dist`. No Mac
-helper, backend, OCR API key or database server is required. The project has not
-been publicly deployed as part of this work. Test the public URL on your target
-browsers before announcing availability.
-
-## Adjust text and spacing
-
-Choose Clean sans or Editorial serif under Typeface. Open Text & spacing to adjust text size, side padding, top/bottom margin, text width and line spacing. The text view updates as you move each slider. Measurements use a 1920px layout and scale to 4K output. Click Animate selection after making changes to regenerate the animation and enable export. Save as template in Custom to reuse these settings.
-
-## Timing
-
-Use Timing → Video duration to set 2–20 seconds. Highlight draw sets how long the stroke takes to finish; it remains visible afterward. The lead-in shortens automatically if necessary, and shortening the video also caps the draw duration to fit. Click Animate selection after changing timing. Timing is saved in custom templates and project files. Export stays 4K at 60 FPS.
-
-### Live preview updates
-Once the animation preview is open, change fonts, padding, size, spacing or other settings and the preview updates automatically. You do not need to click Animate again. It shows the finished highlight so you can judge the layout; use Replay to watch the motion. Export becomes available as soon as the updated preview is ready. Before the first animation, the selectable document updates directly as you adjust text controls.
-
-## Paste a screenshot or keep the original image
-
-Click **Paste screenshot** to read a copied PNG/JPEG image from your clipboard. Your browser may request clipboard access. If access is unavailable or denied, use ⌘V / Ctrl+V, drag and drop, or choose a file instead. Copy the actual image, not only its URL.
-
-All screenshot imports offer two choices:
-- **Use as-is:** preserve the original screenshot and place it on a backdrop. No OCR is run. Drag a box over a word, line or area to animate a highlight without OCR. Add more boxes in reading order, choose Underline, Highlighter or Invert, and adjust color and draw time. Undo region removes the last box; Clear removes all boxes. With no boxes, export produces a static composition.
-- **Extract text:** recognize the words, review/edit them, then select text to highlight using the existing editor.
-
-As-is mode offers Paper, Sand, Slate, Midnight and Lavender gradients, a blurred copy of the screenshot, or a custom solid color. Backdrop space controls the gap around the screenshot. Corner radius and shadow shape its presentation. Background blur applies only to the Blurred image preset; the foreground screenshot stays sharp. All adjustments update the preview automatically. Set a 2–20 second video length and export at 4K/60 FPS. Save editable project preserves the original image and backdrop settings. Extract text with OCR switches to the text workflow whenever needed.
+Run `npm run check`, then deploy the complete `dist/` folder to any static HTTPS
+host (build command `npm run build`, publish directory `dist`). No backend, OCR
+API key or database is needed.

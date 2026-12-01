@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { visualGuide } from './visual-guide.mjs';
 /** One canonical origin for HTML metadata and all discovery files. */
 export function seoAssets(raw = process.env.SITE_URL || 'https://yellowpen.fromsilicon.com') {
@@ -9,11 +10,11 @@ export function seoAssets(raw = process.env.SITE_URL || 'https://yellowpen.froms
 Yellowpen is an image text highlighter that turns screenshot text into short animated videos. Choose OCR to reconstruct recognized text in a clean template, or Use as-is to preserve the original screenshot on a customizable backdrop.
 
 ## How do I animate text in a screenshot?
-1. Open the editor on a laptop or tablet. Click Paste screenshot, drop a PNG/JPEG, or choose Edit text. Choose Extract text for animated highlights, or Use as-is for a screenshot with a backdrop.
+1. Open the editor on a laptop or tablet. Click Paste image, drop a PNG/JPEG, or choose Edit text. Choose Extract text for animated highlights, or Use as-is for a screenshot with a backdrop.
 2. Review the recognized words. Browser OCR currently uses an English model; correct errors before animating.
 3. Select a phrase in the document. Choose Underline, Highlighter, Black block, or Focus. Hover over an effect to preview it with your text.
-4. Choose a template, or open the custom controls to adjust spacing, color, roughness and distortion. Optional source text and uploaded media logos are supported.
-5. Click Animate selection. Then Export to download your video.
+4. Choose a style, or open Ink and Text & layout to adjust color, texture, spacing and timing. Optional source text and uploaded media logos are supported.
+5. Click Animate. Then Export to download your video.
 
 ## What resolution is the video?
 Exports are 3840 × 2160 (16:9), 60 FPS with an adjustable 2–20 second duration. MP4 export requires browser WebCodecs and a compatible encoder. Device support and memory affect whether 4K export succeeds; use a current desktop browser if your tablet cannot export.
@@ -22,7 +23,7 @@ Exports are 3840 × 2160 (16:9), 60 FPS with an adjustable 2–20 second duratio
 OCR and rendering run in your browser. The app does not send your screenshot to an OCR server. OCR model files are downloaded from this site on first use. Your latest project is stored locally in this browser; custom templates are also saved locally. Clearing browser storage removes these copies.
 
 ## Can I save and reuse my work?
-Save a custom template to reuse its styling in this browser. Save editable project downloads a .yellowpen project containing the source and settings; Open saved project restores it. Keep a downloaded copy for backup.
+Save a custom template to reuse its styling in this browser. Save project downloads a .yellowpen project containing the source and settings; Open saved project restores it. Keep a downloaded copy for backup.
 
 ## Does it work on phones?
 The editor is available at viewport widths of 768 pixels or wider for tablets and laptops. Smaller screens show a desktop recommendation. Video export compatibility depends on the browser, not just screen size.
@@ -56,7 +57,9 @@ This file provides product context; it is not an access policy or a ranking guar
   }};
 }
 export function seoPlugin() {
-  const {origin,files} = seoAssets();
+  const {origin,files:generated} = seoAssets();
+  // Files committed in public/ (robots.txt, llm.txt, llms.txt) are served as-is by Vite.
+  const files = Object.fromEntries(Object.entries(generated).filter(([name]) => !existsSync(new URL(`../public/${name}`, import.meta.url))));
   return { name:'yellowpen-seo',
     transformIndexHtml: html => html.replaceAll('__SITE_URL__', origin),
     configureServer(server) { server.middlewares.use((req,res,next) => { const name=(req.url || '').split('?')[0].slice(1); if (!(name in files)) return next(); res.setHeader('Content-Type',name.endsWith('.html')?'text/html; charset=utf-8':name.endsWith('.xml')?'application/xml':'text/plain; charset=utf-8');res.end(files[name]); }); },

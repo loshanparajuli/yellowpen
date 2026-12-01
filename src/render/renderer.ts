@@ -47,7 +47,7 @@ function strokeMask(ctx: Context, region: Region, style: Style, progress: number
 
 /** Owns a bounded set of output-sized surfaces. Source is borrowed; caller owns its lifetime. */
 export class Renderer {
-  private readonly project: Project;
+  private project: Project;
   private readonly mask: Surface;
   private readonly layer: Surface;
   private readonly original: Surface;
@@ -58,6 +58,17 @@ export class Renderer {
     this.mask = makeSurface(project.screenshotDocument && !project.screenshotHighlights ? 1 : canvas.width, project.screenshotDocument && !project.screenshotHighlights ? 1 : canvas.height);
     this.layer = makeSurface(project.screenshotDocument && !project.screenshotHighlights ? 1 : canvas.width, project.screenshotDocument && !project.screenshotHighlights ? 1 : canvas.height);
     this.original = makeSurface(canvas.width, canvas.height);
+  }
+  /** Surfaces depend only on source size, output size and whether highlights are drawn. */
+  canUpdate(project: Project) {
+    const a = this.project, b = project, plain = (p: Project) => !!p.screenshotDocument && !p.screenshotHighlights;
+    return a.source.width === b.source.width && a.source.height === b.source.height && a.output.width === b.output.width && a.output.height === b.output.height && plain(a) === plain(b);
+  }
+  /** Swap style, timing or backdrop without reallocating surfaces (live preview). */
+  update(project: Project) {
+    const next = parseProject(project);
+    if (!this.canUpdate(next)) throw new Error('This change needs a new renderer.');
+    this.project = next; this.screenshotReady = false;
   }
   render(frame: number) {
     if (this.disposed) throw new Error('Renderer is disposed.');
@@ -115,6 +126,8 @@ export class Renderer {
       if (beat.style.effect === 'invert') {
         layer.drawImage(this.original, 0, 0);
         layer.globalCompositeOperation = 'difference'; layer.fillStyle = '#fff'; layer.fillRect(0, 0, width, height);
+        // The block takes the ink color; light text stays light. Black ink equals a plain inversion.
+        layer.globalCompositeOperation = 'lighten'; layer.fillStyle = beat.style.color; layer.fillRect(0, 0, width, height);
         layer.globalCompositeOperation = 'destination-in'; layer.drawImage(this.mask, 0, 0);
         ctx.globalCompositeOperation = 'source-over';
       } else {

@@ -22,21 +22,15 @@ packages. The Mac helper is no longer part of the primary workflow.
 
 ## Workflow
 
-1. Drop, paste or choose a PNG/JPEG screenshot (12 MB / 25 megapixel limit).
-2. Browser OCR extracts text. Review and correct it, then choose **Use this text**.
-3. Select words. Hover or keyboard-focus an effect to see an animated popup using
-   those words. Before upload it uses the sample document. On touch, choose an
-   effect and use **Animate selection** for the full preview.
-4. Download a **3840×2160, 60 FPS, six-second H.264 MP4**. These output settings
-   are fixed. The camera does not move. Text is rasterized at double the previous
-   resolution and the preview canvas is also 3840×2160.
+1. Drop, paste or choose a PNG/JPEG screenshot (12 MB / 25 megapixel limit), or type text.
+2. **Use as-is** keeps the screenshot on a backdrop and you drag boxes over what matters.
+   **Extract text** runs browser OCR; correct it, choose **Use this text**, then select words.
+3. Pick Underline, Highlighter, Black block or Focus. Hover an effect for a live demo.
+   The same controls (effect, ink color, timing, ink) apply in both modes.
+4. **Animate**, then **Export**: 3840×2160, 60 FPS H.264 MP4, 2–20 seconds. The camera is fixed.
 
-Underline, highlighter, black block and focus-only use the same deterministic
-renderer in the popup, full preview and export. Custom exposes spacing, text
-width, ink texture and source/logo controls; named presets are stored locally.
-Source credit stays bottom-left; uploaded logos/media names stay top-left.
-Projects save text, selection, source image and template together. Old projects
-recompose with the fixed 4K/60 settings and disabled camera when opened here.
+Keyboard: ⌘A select all · ⌘↵ animate · Space replay · Esc back · ⌘Z undo box · ⌘S save.
+See [HOW_TO_USE.md](HOW_TO_USE.md) for every control.
 
 ## Privacy and browser limits
 

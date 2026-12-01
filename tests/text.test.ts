@@ -47,3 +47,33 @@ describe('adjustable timing',()=>{
   expect(templateSchema.parse(JSON.parse(JSON.stringify(t))).highlightDuration).toBe(3);
  });
 });
+
+import { reconstructLayout, normalizeWhitespace } from '../src/text/ocr-layout';
+const word=(text:string,x0:number,y0:number)=>({text,bbox:{x0,y0,x1:x0+text.length*10,y1:y0+20}});
+const line=(...words:ReturnType<typeof word>[])=>({words,bbox:{x0:words[0].bbox.x0,y0:words[0].bbox.y0,x1:words.at(-1)!.bbox.x1,y1:words[0].bbox.y1}});
+describe('OCR layout reconstruction',()=>{
+ it('keeps indentation, wide gaps and paragraph breaks',()=>{
+  const block={bbox:{x0:0,y0:0,x1:500,y1:300},paragraphs:[{lines:[
+   line(word('Title',0,0)),
+   line(word('indented',40,26),word('line',124,26)),
+   line(word('Name',0,52),word('Value',200,52)),
+   line(word('Next',0,110),word('para',44,110)),
+  ]}]};
+  expect(reconstructLayout([block])).toBe(`Title\n${' '.repeat(8)}indented line\nName${' '.repeat(32)}Value\n\nNext para`);
+ });
+ it('indents per block and separates blocks',()=>{
+  const a={bbox:{x0:0,y0:0,x1:100,y1:20},paragraphs:[{lines:[line(word('left',0,0))]}]};
+  const b={bbox:{x0:600,y0:0,x1:700,y1:20},paragraphs:[{lines:[line(word('right',600,0))]}]};
+  expect(reconstructLayout([a,b])).toBe('left\n\nright');
+ });
+ it('returns empty text for empty OCR and normalizes tabs',()=>{
+  expect(reconstructLayout([])).toBe('');
+  expect(normalizeWhitespace('a\tb\r\nc\u00a0d')).toBe('a    b\nc d');
+ });
+});
+describe('OCR paragraph spacing',()=>{
+ it('detects blank lines even when paragraph gaps outnumber line steps',()=>{
+  const block={bbox:{x0:0,y0:0,x1:500,y1:500},paragraphs:[{lines:[line(word('A',0,0)),line(word('B',0,120)),line(word('C',0,170)),line(word('D',0,290)),line(word('E',0,340))]}]};
+  expect(reconstructLayout([block])).toBe('A\n\nB\nC\n\nD\nE');
+ });
+});

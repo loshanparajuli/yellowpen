@@ -78,7 +78,7 @@ export type Easing = z.infer<typeof easingSchema>;
 
 export function parseProject(value: unknown): Project { return projectSchema.parse(value); }
 export function referenceStyle(): Style {
-  return styleSchema.parse({ effect: 'invert', opacity: 1, radius: 0, texture: 'solid',
+  return styleSchema.parse({ effect: 'invert', color: '#000000', opacity: 1, radius: 0, texture: 'solid',
     displacement: 0, dim: { target: 'outside', amount: 0.72, color: '#FFFFFF' } });
 }
 export function createProject(width: number, height: number): Project {

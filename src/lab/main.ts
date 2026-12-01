@@ -57,7 +57,7 @@ function sync() {
   canvas.width = Math.round(project.output.width / 2); canvas.height = Math.round(project.output.height / 2);
   renderer = new Renderer(project, source, canvas);
   const style = project.beats[0].style;
-  input('color').disabled = style.effect === 'invert' || style.effect === 'spotlight';
+  input('color').disabled = style.effect === 'spotlight';
   select('blend').disabled = style.effect === 'invert' || style.effect === 'spotlight';
   select('effect').value = style.effect; input('color').value = style.color; input('opacity').value = String(style.opacity);
   select('blend').value = style.blend; select('dim').value = style.dim.target; input('dimAmount').value = String(style.dim.amount);
@@ -115,7 +115,7 @@ for (const id of ['effect','color','opacity','blend','dim','dimAmount','dimColor
   $(id).onchange = () => {
     try {
       let p = structuredClone(project), s = p.beats[0].style;
-      if (id === 'effect') { s.effect = select(id).value as typeof s.effect; if (s.effect === 'invert') s.opacity = 1; if (s.effect === 'spotlight') s.dim.target = 'outside'; }
+      if (id === 'effect') { s.effect = select(id).value as typeof s.effect; if (s.effect === 'invert') { s.opacity = 1; s.color = '#000000'; } if (s.effect === 'spotlight') s.dim.target = 'outside'; }
       if (id === 'color') s.color = input(id).value;
       if (id === 'opacity') s.opacity = Number(input(id).value);
       if (id === 'blend') s.blend = select(id).value as typeof s.blend;
